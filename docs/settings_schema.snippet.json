@@ -1,0 +1,30 @@
+{
+  "name": "Bilingual / RTL kit",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hide menu links per language"
+    },
+    {
+      "type": "text",
+      "id": "hide_handles_en",
+      "label": "Hide in English (handles, comma separated)",
+      "info": "Example: school-pack-70, ramadan-only"
+    },
+    {
+      "type": "text",
+      "id": "hide_handles_ar",
+      "label": "Hide in Arabic (handles, comma separated)"
+    },
+    {
+      "type": "header",
+      "content": "Theme redirects"
+    },
+    {
+      "type": "textarea",
+      "id": "locale_redirect_rules",
+      "label": "Redirect rules",
+      "info": "One per line: /from -> /to   ·   Locale only: en:/from -> /to"
+    }
+  ]
+}

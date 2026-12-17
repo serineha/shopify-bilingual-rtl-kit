@@ -1,0 +1,33 @@
+{%- comment -%}
+  footer-columns.liquid
+  ------------------------------------------------------------------
+  Footer columns whose titles come from locale files instead of being
+  typed once in the theme editor — so the English storefront never
+  shows Arabic headings (a very common bug in bilingual stores).
+
+  Each block can still override its title from the editor; the
+  translation key is used as a fallback.
+
+  Usage (inside a footer section)
+    {% render 'footer-columns', blocks: section.blocks %}
+{%- endcomment -%}
+
+<div class="footer-cols">
+  {%- for block in blocks -%}
+    {%- liquid
+      assign key = 'footer.columns.' | append: block.settings.title_key
+      assign fallback = key | t
+      assign title = block.settings.title | default: fallback
+    -%}
+    <div class="footer-cols__col" {{ block.shopify_attributes }}>
+      <h2 class="footer-cols__title">{{ title | escape }}</h2>
+      {%- if block.settings.menu != blank -%}
+        <ul role="list">
+          {%- for link in block.settings.menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  {%- endfor -%}
+</div>

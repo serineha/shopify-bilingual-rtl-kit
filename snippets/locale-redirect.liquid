@@ -1,0 +1,66 @@
+{%- comment -%}
+  locale-redirect.liquid
+  ------------------------------------------------------------------
+  Theme-level redirect for pages that must exist in one language only.
+
+  Why: Shopify "URL redirects" in the admin only fire when the original
+  path returns 404. If the page exists (e.g. built with a page builder)
+  the admin redirect is ignored. This snippet solves it from the theme.
+
+  Rules are written in a theme setting, one per line:
+      /pages/packages -> /collections/packages
+      en:/pages/ramadan -> /collections/all
+  A rule prefixed with "xx:" applies to that locale only.
+
+  Usage: render once at the top of <head> in layout/theme.liquid
+    {% render 'locale-redirect' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign locale = request.locale.iso_code
+  assign root = request.locale.root_url
+  assign current = request.path
+  if root != '/'
+    assign current = request.path | remove_first: root
+    if current == blank
+      assign current = '/'
+    endif
+  endif
+  assign rules = settings.locale_redirect_rules | newline_to_br | split: '<br />'
+  assign target = blank
+
+  for rule in rules
+    assign parts = rule | strip | split: '->'
+    if parts.size != 2
+      continue
+    endif
+    assign from = parts[0] | strip
+    assign to = parts[1] | strip
+
+    if from contains ':'
+      assign scoped = from | split: ':'
+      if scoped[0] != locale
+        continue
+      endif
+      assign from = scoped[1]
+    endif
+
+    if from == current
+      assign target = to
+      break
+    endif
+  endfor
+-%}
+
+{%- if target != blank and request.design_mode == false -%}
+  {%- liquid
+    if root == '/'
+      assign localized_target = target
+    else
+      assign localized_target = root | append: target
+    endif
+  -%}
+  <meta http-equiv="refresh" content="0; url={{ localized_target }}">
+  <link rel="canonical" href="{{ shop.url }}{{ localized_target }}">
+  <script>window.location.replace({{ localized_target | json }});</script>
+{%- endif -%}

@@ -1,0 +1,82 @@
+{%- comment -%}
+  locale-nav.liquid
+  ------------------------------------------------------------------
+  Renders a navigation menu and hides links that do not belong to the
+  current language / market, without duplicating menus in the admin.
+
+  How it works
+  - Any link whose URL contains one of the handles listed in
+    `hide_handles_<locale>` (theme setting, comma separated) is skipped
+    for that locale only.
+  - Works for 3 levels (link → child → grandchild).
+
+  Usage
+    {% render 'locale-nav', menu: section.settings.menu %}
+
+  Settings expected in config/settings_schema.json
+    hide_handles_en : "school-pack-70, ramadan-only"
+    hide_handles_ar : ""
+{%- endcomment -%}
+
+{%- liquid
+  assign locale = request.locale.iso_code
+  assign setting_key = 'hide_handles_' | append: locale
+  assign hidden_raw = settings[setting_key] | default: ''
+  assign hidden = hidden_raw | remove: ' ' | split: ','
+-%}
+
+<nav class="locale-nav" aria-label="{{ 'general.navigation.main' | t }}" dir="{% if locale == 'ar' %}rtl{% else %}ltr{% endif %}">
+  <ul class="locale-nav__list" role="list">
+    {%- for link in menu.links -%}
+      {%- liquid
+        assign skip = false
+        for h in hidden
+          if h != blank and link.url contains h
+            assign skip = true
+          endif
+        endfor
+      -%}
+      {%- if skip -%}{%- continue -%}{%- endif -%}
+
+      <li class="locale-nav__item{% if link.links.size > 0 %} has-children{% endif %}">
+        <a href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+
+        {%- if link.links.size > 0 -%}
+          <ul class="locale-nav__sub" role="list">
+            {%- for child in link.links -%}
+              {%- liquid
+                assign skip_child = false
+                for h in hidden
+                  if h != blank and child.url contains h
+                    assign skip_child = true
+                  endif
+                endfor
+              -%}
+              {%- if skip_child -%}{%- continue -%}{%- endif -%}
+
+              <li>
+                <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                {%- if child.links.size > 0 -%}
+                  <ul role="list">
+                    {%- for grandchild in child.links -%}
+                      {%- liquid
+                        assign skip_gc = false
+                        for h in hidden
+                          if h != blank and grandchild.url contains h
+                            assign skip_gc = true
+                          endif
+                        endfor
+                      -%}
+                      {%- if skip_gc -%}{%- continue -%}{%- endif -%}
+                      <li><a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>

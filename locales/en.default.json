@@ -1,0 +1,15 @@
+{
+  "general": {
+    "navigation": { "main": "Main menu" },
+    "language": { "label": "Language" }
+  },
+  "footer": {
+    "columns": {
+      "shop": "Shop",
+      "help": "Help",
+      "about": "About us",
+      "policies": "Policies",
+      "contact": "Contact us"
+    }
+  }
+}

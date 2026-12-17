@@ -1,0 +1,15 @@
+{
+  "general": {
+    "navigation": { "main": "القائمة الرئيسية" },
+    "language": { "label": "اللغة" }
+  },
+  "footer": {
+    "columns": {
+      "shop": "تسوّق",
+      "help": "المساعدة",
+      "about": "من نحن",
+      "policies": "السياسات",
+      "contact": "تواصل معنا"
+    }
+  }
+}

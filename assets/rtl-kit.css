@@ -1,0 +1,64 @@
+/* ==========================================================================
+   rtl-kit.css — logical-property helpers for Arabic / English Shopify themes
+   Load once in theme.liquid:  {{ 'rtl-kit.css' | asset_url | stylesheet_tag }}
+   ========================================================================== */
+
+:root {
+  --font-ar: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
+  --font-en: "Inter", system-ui, sans-serif;
+}
+
+html[lang="ar"] body { font-family: var(--font-ar); letter-spacing: 0; }
+html:not([lang="ar"]) body { font-family: var(--font-en); }
+
+/* Arabic glyphs look small next to Latin at the same size */
+html[lang="ar"] { font-size: 106.25%; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { line-height: 1.45; }
+
+/* ---------- logical spacing: works in both directions without overrides --- */
+.ms-auto  { margin-inline-start: auto; }
+.me-auto  { margin-inline-end: auto; }
+.ps-1 { padding-inline-start: .5rem; } .pe-1 { padding-inline-end: .5rem; }
+.ps-2 { padding-inline-start: 1rem; }  .pe-2 { padding-inline-end: 1rem; }
+.text-start { text-align: start; }
+.text-end   { text-align: end; }
+
+/* ---------- icons that point somewhere must flip in RTL ------------------ */
+[dir="rtl"] .icon-arrow,
+[dir="rtl"] .icon-chevron-right,
+[dir="rtl"] .icon-chevron-left,
+[dir="rtl"] .slider-button svg { transform: scaleX(-1); }
+
+/* ---------- numbers, prices, SKUs, phone numbers stay LTR ---------------- */
+.price, .sku, .tel, [data-ltr] { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .price { display: inline-block; }
+
+/* ---------- forms ---------------------------------------------------------- */
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="url"] { direction: ltr; text-align: end; }
+
+/* ---------- navigation ----------------------------------------------------- */
+.locale-nav__list { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+.locale-nav__item { position: relative; }
+.locale-nav__sub {
+  position: absolute; inset-inline-start: 0; top: 100%;
+  min-width: 220px; padding: .75rem 0; list-style: none;
+  background: #fff; box-shadow: 0 12px 30px rgb(0 0 0 / .08);
+  opacity: 0; visibility: hidden; transform: translateY(6px);
+  transition: .18s ease;
+}
+.locale-nav__item:hover > .locale-nav__sub,
+.locale-nav__item:focus-within > .locale-nav__sub { opacity: 1; visibility: visible; transform: none; }
+.locale-nav__sub a { display: block; padding: .45rem 1.25rem; }
+
+/* ---------- language switcher --------------------------------------------- */
+.lang-switch__options { display: inline-flex; border: 1px solid currentColor; border-radius: 999px; overflow: hidden; }
+.lang-switch__btn { background: none; border: 0; padding: .35rem .9rem; cursor: pointer; font: inherit; color: inherit; }
+.lang-switch__btn.is-active { color: #fff; background: #111; }
+.lang-switch__btn[lang="ar"] { font-family: var(--font-ar); }
+
+/* ---------- footer --------------------------------------------------------- */
+.footer-cols { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.footer-cols__title { font-size: 1rem; margin: 0 0 .8rem; }
